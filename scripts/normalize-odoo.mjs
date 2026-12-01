@@ -147,6 +147,8 @@ const EXCLUDE_NAME = [
   /\bescoba\b|rastrillo|pala recoger|\bsuape\b|multiesponj|\bcepillo\b/i,
   /^combo sorbeto/i, /sorbeto mas servilleta/i, /^funda\b.*para combos?/i,
   /^banda\b/i, /\birregular\b/i,
+  // marcas de clientes (se les vende; no son productos propios): Bio / Bionatura / Bionatural
+  /bionatur/i, /,\s*bio\b/i,
 ];
 // Bags starting with "FUNDA" are packaging film UNLESS they are consumer trash/produce bags.
 const TRASHBAG = /(GLN|GLS|GAL[OÓ]N|GALLON|TANQUE|JARD[IÍ]N|BASURA|\bMTZ\b|\bHD\b|\bV\s*10X200\b)/i;

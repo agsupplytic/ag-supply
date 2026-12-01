@@ -1090,28 +1090,6 @@
     "fabricated": true
   },
   {
-    "slug": "higienico-12-4-48-1-200-hojas-bio-2-capas-3669",
-    "name": "Higiénico 12/4, 48/1, 200 Hojas, Bio, 2 Capas",
-    "brand": "generico",
-    "category": "papel-higienico",
-    "subcategory": "Higiénico",
-    "images": [],
-    "placeholderImage": true,
-    "specs": {
-      "ply": 2,
-      "sheets": 200,
-      "packFormat": "12/4"
-    },
-    "keySpecs": [
-      "2 capas",
-      "200 hojas"
-    ],
-    "sku": "0127-HIG-08",
-    "odooId": 3669,
-    "active": true,
-    "fabricated": true
-  },
-  {
     "slug": "higienico-24-1-350-hojas-liso-2-capas-4273",
     "name": "Higiénico 24/1, 350 hojas, liso, 2 capas",
     "brand": "ocean-breeze",
@@ -1627,24 +1605,6 @@
     ],
     "sku": "0889-JUM-06",
     "odooId": 4161,
-    "active": true,
-    "fabricated": true
-  },
-  {
-    "slug": "papel-higienico-12-1-bionatural-4012",
-    "name": "Papel Higiénico 12/1 Bionatural",
-    "brand": "generico",
-    "category": "papel-higienico",
-    "images": [],
-    "placeholderImage": true,
-    "specs": {
-      "packFormat": "12/1"
-    },
-    "keySpecs": [
-      "Presentación 12/1"
-    ],
-    "sku": "0460-PAP-27",
-    "odooId": 4012,
     "active": true,
     "fabricated": true
   },
