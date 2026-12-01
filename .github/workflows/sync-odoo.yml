@@ -1,0 +1,82 @@
+name: Sincronizar catálogo desde Odoo
+
+# Todos los días baja el catálogo y las fotos de Odoo, regenera content/*.json
+# y, si algo cambió, hace commit a main y lanza el despliegue.
+# Secretos requeridos (Settings > Secrets and variables > Actions):
+#   ODOO_URL, ODOO_DB, ODOO_USER, ODOO_API_KEY
+
+on:
+  schedule:
+    - cron: "17 8 * * *" # 08:17 UTC = 04:17 hora de República Dominicana
+  workflow_dispatch:
+
+permissions:
+  contents: write # commit a main
+  actions: write # lanzar deploy.yml (los push con GITHUB_TOKEN no disparan otros workflows)
+
+concurrency:
+  group: sync-odoo
+  cancel-in-progress: false
+
+jobs:
+  sync:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: main
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+      - run: npm ci
+
+      - name: Extraer de Odoo (datos + fotos)
+        run: node scripts/import-from-odoo.mjs
+        env:
+          ODOO_URL: ${{ secrets.ODOO_URL }}
+          ODOO_DB: ${{ secrets.ODOO_DB }}
+          ODOO_USER: ${{ secrets.ODOO_USER }}
+          ODOO_API_KEY: ${{ secrets.ODOO_API_KEY }}
+
+      - name: Contar productos antes de normalizar
+        id: before
+        run: echo "n=$(node -e "console.log(JSON.parse(require('fs').readFileSync('content/products.json','utf8')).length)")" >> "$GITHUB_OUTPUT"
+
+      - name: Normalizar y curar
+        run: |
+          node scripts/normalize-odoo.mjs
+          node scripts/curate-products.mjs
+
+      - name: Salvaguarda (no publicar si el catálogo se desploma)
+        run: |
+          node -e "
+            const before = Number('${{ steps.before.outputs.n }}');
+            const after = JSON.parse(require('fs').readFileSync('content/products.json','utf8')).length;
+            console.log('productos antes/después:', before, after);
+            if (after < before * 0.75) { console.error('El catálogo cayó más de 25%: se cancela la sincronización.'); process.exit(1); }
+          "
+
+      - name: Verificar que el sitio compila
+        run: |
+          npm run check
+          npm run build
+          npm run check:out
+          npm run check:i18n
+        env:
+          NEXT_PUBLIC_ANALYTICS_ID: GTM-5NPH9GL9
+
+      - name: Commit y despliegue si hubo cambios
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          git add content public docs
+          if git diff --cached --quiet; then
+            echo "Sin cambios desde Odoo."
+            exit 0
+          fi
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git commit -m "Sincronizar catálogo y fotos desde Odoo"
+          git push origin HEAD:main
+          gh workflow run deploy.yml --ref main

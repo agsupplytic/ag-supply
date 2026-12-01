@@ -55,6 +55,15 @@ Ajusta las heurísticas en ese archivo (mapas `EXCLUDE_*`, `classify`,
 `deriveBrand`, `buildSpecs`) y vuelve a ejecutar. Resultado actual: **168
 productos**, 33 con foto real.
 
+## Sincronización automática
+
+`.github/workflows/sync-odoo.yml` corre todos los días (08:17 UTC) y a mano desde
+Actions > «Sincronizar catálogo desde Odoo» > Run workflow. Ejecuta extracción →
+normalización → curaduría, verifica que el sitio compila y, si hubo cambios,
+hace commit a `main` y lanza `deploy.yml`. Si el catálogo cae más de 25% se
+cancela sin publicar. Requiere los secretos `ODOO_URL`, `ODOO_DB`, `ODOO_USER`
+y `ODOO_API_KEY` en el repositorio.
+
 ## Números de la última corrida
 
 Ver `docs/PENDING-CONTENT.md` (se regenera en cada `normalize-odoo.mjs`).
